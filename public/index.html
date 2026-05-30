@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KiezKapital — full demo (sign up → inside the Kiez)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4ECDD; --paper:#FFFDF8; --paper-2:#FBF5E9;
+    --ink:#231D16; --ink-soft:#6A6155; --ink-faint:#9A9082;
+    --heart:#E2502E; --heart-deep:#B83A1E; --heart-wash:#FBE4DC;
+    --sage:#3F7355; --sage-deep:#2c4f3a; --sage-wash:#E4EFE5;
+    --gold:#B5832A; --gold-deep:#7a5a16; --gold-wash:#F4E9D0;
+    --line:rgba(35,29,22,.12); --line-soft:rgba(35,29,22,.07);
+    --shadow:0 24px 60px -20px rgba(60,40,20,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Hanken Grotesk',sans-serif; color:var(--ink);
+    background:
+      radial-gradient(900px 600px at 15% -5%, #F8E9D2 0%, transparent 55%),
+      radial-gradient(800px 700px at 105% 110%, #EFE0CB 0%, transparent 55%),
+      var(--cream);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:32px 16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  }
+
+  .stage{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:18px}
+  .tagline{font-family:'Fraunces',serif; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint)}
+  .phone{
+    width:392px; height:830px; background:var(--paper); border-radius:42px;
+    box-shadow:var(--shadow), 0 0 0 1px var(--line); overflow:hidden; position:relative;
+    display:flex; flex-direction:column;
+  }
+  .notch{position:absolute; top:0; left:50%; transform:translateX(-50%); width:128px; height:26px; background:var(--ink); border-radius:0 0 16px 16px; z-index:60}
+
+  /* top bar */
+  .topbar{padding:34px 22px 12px; background:var(--paper); position:relative; z-index:30; border-bottom:1px solid var(--line-soft)}
+  #bar-signup{display:flex; flex-direction:column; gap:12px}
+  #bar-app{display:none; align-items:center; gap:9px}
+  .brand{display:flex; align-items:center; gap:9px}
+  .mark{width:27px; height:27px; border-radius:9px; background:var(--heart); position:relative; flex:none}
+  .mark::before{content:""; position:absolute; left:6px; right:6px; top:8px; bottom:6px; background:var(--paper); border-radius:2px}
+  .mark::after{content:""; position:absolute; left:50%; top:4px; width:0; height:0; transform:translateX(-50%); border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:7px solid var(--heart); z-index:1}
+  .brand b{font-family:'Fraunces',serif; font-weight:600; font-size:18px; letter-spacing:-.01em}
+  #bar-signup .brand span{font-size:11px; color:var(--ink-faint); margin-left:auto; letter-spacing:.04em}
+  #bar-app .ctx{margin-left:auto; font-size:11px; color:var(--ink-faint); text-align:right; line-height:1.3}
+  #bar-app .ctx b{font-family:'Hanken Grotesk'; font-weight:600; color:var(--ink-soft); display:block; font-size:11.5px}
+  .steps{display:flex; gap:6px}
+  .steps i{height:4px; flex:1; border-radius:3px; background:var(--line); transition:background .4s}
+  .steps i.on{background:var(--heart)}
+  .steps i.done{background:var(--sage)}
+
+  /* screens */
+  .scroll{flex:1; overflow-y:auto; overflow-x:hidden; position:relative}
+  .scroll::-webkit-scrollbar{width:0}
+  .screen{display:none; padding:18px 22px 28px; animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+  .screen.active{display:block}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .stagger>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .stagger>*:nth-child(1){animation-delay:.03s}
+  .stagger>*:nth-child(2){animation-delay:.09s}
+  .stagger>*:nth-child(3){animation-delay:.15s}
+  .stagger>*:nth-child(4){animation-delay:.21s}
+  .stagger>*:nth-child(5){animation-delay:.27s}
+  .stagger>*:nth-child(6){animation-delay:.33s}
+
+  h1{font-family:'Fraunces',serif; font-weight:500; font-size:28px; line-height:1.1; letter-spacing:-.02em}
+  h2{font-family:'Fraunces',serif; font-weight:500; font-size:22px; line-height:1.14; letter-spacing:-.01em}
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--heart-deep); margin-bottom:9px}
+  .eyebrow.sage{color:var(--sage)}
+  .eyebrow.gold{color:var(--gold-deep)}
+  .lede{color:var(--ink-soft); font-size:14.5px; margin-top:9px}
+  .muted{color:var(--ink-soft); font-size:13px}
+  .tiny{font-size:11.5px; color:var(--ink-faint)}
+
+  .q-label{font-weight:600; font-size:15px; margin:22px 0 10px}
+  .q-label .hint{font-weight:400; color:var(--ink-faint); font-size:12px; margin-left:6px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{border:1px solid var(--line); background:var(--paper-2); color:var(--ink); padding:9px 13px; border-radius:999px; font-size:13.5px; font-weight:500; cursor:pointer; transition:.18s; user-select:none; display:inline-flex; align-items:center; gap:6px}
+  .chip:hover{border-color:var(--heart)}
+  .chip.sel{background:var(--heart); border-color:var(--heart); color:#fff}
+  .chip.sel.sage{background:var(--sage); border-color:var(--sage)}
+
+  .seg{display:flex; gap:7px}
+  .seg button{flex:1; border:1px solid var(--line); background:var(--paper-2); border-radius:13px; padding:12px 6px; cursor:pointer; transition:.18s; text-align:center}
+  .seg button .t{font-weight:600; font-size:14px}
+  .seg button .s{font-size:11px; color:var(--ink-faint); margin-top:2px}
+  .seg button.sel{background:var(--ink); border-color:var(--ink)}
+  .seg button.sel .t,.seg button.sel .s{color:#fff}
+  .seg button.sel .s{color:#d9cdbb}
+
+  .amounts{display:flex; gap:8px; flex-wrap:wrap}
+  .amt{border:1px solid var(--line); background:var(--paper-2); border-radius:14px; padding:13px 0; flex:1 1 60px; text-align:center; cursor:pointer; transition:.18s; font-weight:600}
+  .amt small{display:block; font-weight:400; font-size:10.5px; color:var(--ink-faint)}
+  .amt.sel{background:var(--heart-wash); border-color:var(--heart); color:var(--heart-deep)}
+
+  /* card */
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:15px; margin-bottom:12px; transition:.2s; position:relative; overflow:hidden}
+  .card.tap{cursor:pointer}
+  .card.tap:hover{transform:translateY(-2px); border-color:var(--heart); box-shadow:0 14px 30px -18px rgba(80,40,20,.4)}
+  .card .head{display:flex; align-items:center; gap:11px}
+  .logo{width:40px; height:40px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; font-size:17px; color:#fff}
+  .av{width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; font-size:15px; color:#fff}
+  .name{font-family:'Fraunces',serif; font-weight:600; font-size:16px; line-height:1.15}
+  .one{font-size:12px; color:var(--ink-soft)}
+  .match{margin-left:auto; text-align:right; flex:none}
+  .match b{font-size:19px; color:var(--heart-deep); font-family:'Fraunces',serif}
+  .match small{display:block; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
+  .bar{height:5px; border-radius:4px; background:var(--line-soft); margin-top:12px; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg,var(--heart),var(--gold)); transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .why{background:var(--sage-wash); border-radius:13px; padding:11px 12px; margin-top:13px; font-size:12.5px; color:#2c4f3a; line-height:1.45}
+  .why b{color:var(--sage)}
+
+  /* role pills + tags */
+  .role{font-size:10px; font-weight:600; letter-spacing:.04em; padding:3px 8px; border-radius:999px; text-transform:uppercase; display:inline-flex; align-items:center; gap:4px}
+  .role.citizen{background:var(--heart-wash); color:var(--heart-deep)}
+  .role.angel{background:var(--gold-wash); color:var(--gold-deep)}
+  .role.family{background:var(--sage-wash); color:var(--sage)}
+  .role.founder,.role.you{background:var(--ink); color:#fff}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px}
+  .tag{font-size:11px; padding:4px 9px; border-radius:999px; background:var(--paper-2); border:1px solid var(--line); color:var(--ink-soft)}
+  .tag.green{background:var(--sage-wash); border-color:transparent; color:var(--sage)}
+
+  /* founder detail */
+  .back{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft); cursor:pointer; margin-bottom:14px; font-weight:500}
+  .back:hover{color:var(--heart-deep)}
+  .stat-row{display:flex; gap:10px; margin:16px 0}
+  .stat{flex:1; background:var(--paper-2); border:1px solid var(--line-soft); border-radius:15px; padding:12px}
+  .stat b{font-family:'Fraunces',serif; font-size:20px; display:block}
+  .stat small{font-size:10.5px; color:var(--ink-faint); letter-spacing:.03em}
+  .block{margin-top:18px}
+  .block h3{font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:10px}
+  .fund{display:flex; height:14px; border-radius:7px; overflow:hidden; border:1px solid var(--line-soft)}
+  .fund span{height:100%}
+  .legend{display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:11.5px; color:var(--ink-soft)}
+  .legend i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:middle}
+  .progress-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-bottom:6px}
+
+  /* circle (signup) */
+  .pledge-box{background:var(--paper-2); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:6px}
+  .toggle{display:flex; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line-soft); margin-top:14px}
+  .toggle:first-child{border-top:none; margin-top:0; padding-top:0}
+  .sw{width:46px; height:27px; border-radius:999px; background:var(--line); position:relative; flex:none; cursor:pointer; transition:.2s}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on{background:var(--sage)}
+  .sw.on::after{transform:translateX(19px)}
+  .toggle .tx b{font-size:14px} .toggle .tx div{font-size:11.5px; color:var(--ink-faint)}
+  .circle-viz{display:flex; gap:7px; margin:14px 0 4px}
+  .cv{flex:1; border-radius:13px; padding:11px 8px; text-align:center}
+  .cv b{font-family:'Fraunces',serif; font-size:20px; display:block; line-height:1}
+  .cv small{font-size:10px; display:block; margin-top:3px}
+  .signal{background:var(--ink); color:#fff; border-radius:18px; padding:16px; margin-top:16px}
+  .signal .row{display:flex; justify-content:space-between; align-items:baseline}
+  .signal .big{font-family:'Fraunces',serif; font-size:27px}
+  .signal small{color:#cdbfa9; font-size:11px}
+  .signal .sbar{height:7px; border-radius:5px; background:rgba(255,255,255,.16); margin-top:11px; overflow:hidden}
+  .signal .sbar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--heart),var(--gold)); transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .signal .yours{font-size:11px; color:#f3cbbd; margin-top:9px}
+
+  /* done */
+  .done-hero{text-align:center; padding:18px 0 4px}
+  .seal{width:78px; height:78px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:32px}
+  .receipt{background:var(--paper-2); border:1px dashed var(--line); border-radius:16px; padding:6px 16px; margin-top:18px}
+  .rrow{display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px}
+  .rrow:last-child{border-bottom:none}
+  .rrow b{font-weight:600}
+
+  /* ladder */
+  .ladder{display:flex; align-items:center; gap:11px; margin-top:16px; background:var(--gold-wash); border-radius:16px; padding:14px}
+  .ladder .ic{width:36px;height:36px;border-radius:11px;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .ladder .tx b{font-size:13.5px} .ladder .tx div{font-size:11.5px;color:var(--gold-deep)}
+  .lbar{height:6px;border-radius:4px;background:rgba(181,131,42,.22);margin-top:9px;overflow:hidden}
+  .lbar i{display:block;height:100%;width:0;border-radius:4px;background:var(--gold);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+
+  /* hero illustration */
+  .hero-illus{height:152px; border-radius:22px; margin:6px 0 4px; position:relative; overflow:hidden; background:linear-gradient(135deg,#F6CDB6,#EFB59A)}
+  .hero-illus .sun,.hero-illus .h,.hero-illus .h2{display:none}
+  .hero-illus .berlin-landmark{position:absolute; right:14px; bottom:14px; width:82px; height:136px; color:rgba(248,237,220,.92)}
+  .hero-illus .cityline{position:absolute; left:16px; right:74px; bottom:0; height:58px; color:rgba(248,237,220,.92)}
+  .hero-illus .heart{position:absolute; bottom:22px; left:42%; transform:translateX(-50%); width:70px; height:70px; color:var(--heart); filter:drop-shadow(0 10px 12px rgba(94,38,24,.18))}
+  .hero-illus .heart text{font-family:'Hanken Grotesk',sans-serif; font-weight:800}
+  .credit{display:flex; gap:10px; align-items:center; margin-top:18px}
+  .credit .av{display:flex} .credit .av span{width:26px;height:26px;border-radius:50%;border:2px solid var(--paper);margin-left:-8px;background:var(--gold)}
+  .credit .av span:nth-child(1){background:var(--sage); margin-left:0}
+  .credit .av span:nth-child(2){background:var(--heart)}
+  .credit .av span:nth-child(3){background:var(--gold)}
+  .credit small{font-size:12px; color:var(--ink-soft)}
+
+  /* network strip */
+  .netstrip{display:flex; gap:7px; margin:14px 0 4px}
+  .nk{flex:1; background:var(--paper-2); border:1px solid var(--line-soft); border-radius:14px; padding:11px 8px; text-align:center}
+  .nk b{font-family:'Fraunces',serif; font-size:18px; display:block; line-height:1}
+  .nk small{font-size:9.5px; display:block; margin-top:4px; color:var(--ink-faint); letter-spacing:.02em}
+
+  /* section label */
+  .sec{font-size:12.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); margin:22px 0 11px}
+
+  /* ask board card */
+  .ask .top{display:flex; align-items:flex-start; gap:11px}
+  .ask .kind{margin-left:auto; flex:none; font-size:10px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; padding:4px 9px; border-radius:8px; background:var(--paper-2); border:1px solid var(--line); color:var(--ink-soft)}
+  .ask .body{font-size:14.5px; font-weight:500; margin-top:11px; line-height:1.34}
+  .ask .foot{display:flex; align-items:center; gap:8px; margin-top:13px; font-size:11.5px; color:var(--ink-faint); flex-wrap:wrap}
+  .ask .foot .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-faint)}
+  .matchflag{display:inline-flex; align-items:center; gap:6px; background:var(--sage-wash); color:var(--sage); font-weight:600; font-size:11.5px; padding:5px 10px; border-radius:999px}
+  .ask.lit{border-color:var(--sage); box-shadow:0 0 0 1px var(--sage), 0 14px 30px -18px rgba(40,90,60,.4)}
+  .pulse{animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--sage),0 14px 30px -18px rgba(40,90,60,.4)}50%{box-shadow:0 0 0 1px var(--sage),0 0 0 5px rgba(63,115,85,.13)}}
+
+  /* match people */
+  .person{display:flex; gap:11px; align-items:flex-start; padding:13px 0; border-top:1px solid var(--line-soft)}
+  .person:first-child{border-top:none}
+  .person .meta{flex:1; min-width:0}
+  .person .topline{display:flex; align-items:center; gap:7px}
+  .person .why{font-size:12.5px; color:var(--ink-soft); margin-top:5px; line-height:1.42}
+  .src{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; padding:3px 8px; border-radius:7px; margin-top:7px; letter-spacing:.01em}
+  .src.chat{background:var(--sage-wash); color:var(--sage)}
+  .src.profile{background:var(--paper-2); color:var(--ink-soft); border:1px solid var(--line)}
+  .src.past{background:var(--gold-wash); color:var(--gold-deep)}
+  .src svg{width:11px;height:11px}
+  .fit{flex:none; text-align:right}
+  .fit b{font-family:'Fraunces',serif; font-size:16px; color:var(--sage)}
+  .fit small{display:block; font-size:8.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint)}
+  .lab{border-color:rgba(63,115,85,.28); background:linear-gradient(180deg,var(--paper),var(--paper-2))}
+  .lab textarea{margin-top:0}
+  .preset-chips{margin:10px 0 12px}
+  .preset-chips .chip{font-size:12px; padding:7px 10px}
+  .trace{background:var(--ink); border-radius:15px; padding:12px 13px; color:#e9dfcf; margin-top:12px}
+  .trace .lbl{font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#f0b8a8; margin-bottom:7px}
+  .trace .line{font-size:11.5px; line-height:1.45; padding:5px 0; border-top:1px solid rgba(255,255,255,.1)}
+  .trace .line:first-of-type{border-top:none}
+  .rank{width:22px; height:22px; border-radius:8px; background:var(--paper-2); border:1px solid var(--line-soft); color:var(--ink-soft); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex:none}
+  .match-card{padding:12px 0; border-top:1px solid var(--line-soft)}
+  .match-card:first-child{border-top:none}
+  .why-not{background:var(--heart-wash); border:1px solid rgba(226,80,46,.22); color:var(--heart-deep); border-radius:14px; padding:11px 12px; font-size:12.5px; line-height:1.45; margin-top:12px}
+  .why-not b{color:var(--heart-deep)}
+
+  /* feed / chat / insight */
+  .feed{margin-top:6px}
+  .msg{display:flex; gap:9px; margin-bottom:13px; align-items:flex-start}
+  .msg .av{width:30px;height:30px;font-size:12px}
+  .bub{background:var(--paper-2); border:1px solid var(--line-soft); border-radius:4px 14px 14px 14px; padding:9px 12px; font-size:13px; line-height:1.42; max-width:255px}
+  .bub .who{font-size:11px; font-weight:600; color:var(--ink-soft); margin-bottom:2px}
+  .insight{background:linear-gradient(180deg,var(--sage-wash),#eef5ee); border:1px solid rgba(63,115,85,.3); border-radius:16px; padding:13px 14px; margin:4px 0 16px; position:relative}
+  .insight .lbl{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--sage)}
+  .insight .lbl svg{width:14px;height:14px}
+  .insight .node{font-size:13.5px; font-weight:500; margin-top:8px; color:var(--sage-deep); line-height:1.4}
+  .insight .node b{color:var(--sage)}
+  .insight .meta{font-size:11px; color:var(--sage); opacity:.8; margin-top:7px}
+
+  /* knowledge / ledger */
+  .know{display:flex; gap:10px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line-soft)}
+  .know:first-child{border-top:none}
+  .know .ic{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--paper-2);border:1px solid var(--line-soft)}
+  .know .k{flex:1}
+  .know .k b{font-size:13.5px; display:block}
+  .know .k small{font-size:11px; color:var(--ink-faint)}
+  .ledger{background:var(--paper-2); border:1px solid var(--line); border-radius:16px; padding:6px 15px; margin-top:6px}
+  .lrow{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px}
+  .lrow:last-child{border-bottom:none}
+  .lrow .em{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .lrow .lx{flex:1}
+  .lrow b{font-weight:600}
+  .lrow .v{font-family:'Fraunces',serif; font-weight:600}
+
+  /* response options */
+  .opt{display:flex; align-items:center; gap:12px; border:1px solid var(--line); background:var(--paper); border-radius:16px; padding:14px; margin-bottom:10px; cursor:pointer; transition:.18s}
+  .opt:hover{border-color:var(--heart); transform:translateY(-2px)}
+  .opt.sel{border-color:var(--heart); background:var(--heart-wash)}
+  .opt .ic{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--paper-2);border:1px solid var(--line-soft)}
+  .opt.sel .ic{background:#fff;border-color:transparent}
+  .opt .t b{font-size:14px} .opt .t div{font-size:11.5px;color:var(--ink-soft)}
+  .opt .chk{margin-left:auto; width:22px;height:22px;border-radius:50%;border:2px solid var(--line); flex:none; transition:.18s}
+  .opt.sel .chk{border-color:var(--heart); background:var(--heart); box-shadow:inset 0 0 0 3px #fff}
+  textarea{width:100%; border:1px solid var(--line); background:var(--paper-2); border-radius:14px; padding:12px; font-family:inherit; font-size:13.5px; color:var(--ink); resize:none; margin-top:4px}
+  textarea:focus{outline:none; border-color:var(--heart)}
+  .thanks{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:15px; display:flex; gap:11px; align-items:flex-start; margin-top:16px}
+
+  /* action bar */
+  .actionbar{padding:13px 22px calc(13px + env(safe-area-inset-bottom)); background:linear-gradient(0deg,var(--paper) 72%,transparent); position:relative; z-index:20}
+  .btn{width:100%; border:none; border-radius:15px; padding:15px; font-family:'Hanken Grotesk',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:.18s; background:var(--heart); color:#fff; box-shadow:0 10px 22px -10px rgba(226,80,46,.8)}
+  .btn:hover{background:var(--heart-deep)}
+  .btn:disabled{background:var(--line); color:var(--ink-faint); box-shadow:none; cursor:not-allowed}
+  .btn.sage{background:var(--sage); box-shadow:0 10px 22px -10px rgba(63,115,85,.7)}
+  .btn.sage:hover{background:var(--sage-deep)}
+  .btn.ghost{background:transparent; color:var(--ink-soft); box-shadow:none; font-weight:600; padding:9px}
+  .btn.ghost:hover{color:var(--ink)}
+  .sub-note{text-align:center; font-size:11px; color:var(--ink-faint); margin-top:8px}
+
+  /* bottom tab bar */
+  .tabbar{display:none; background:var(--paper); border-top:1px solid var(--line); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); position:relative; z-index:50}
+  .tab{flex:1; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; color:var(--ink-faint); font-family:inherit; position:relative}
+  .tab svg{width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.7}
+  .tab span{font-size:10px; font-weight:600; letter-spacing:.02em}
+  .tab.on{color:var(--heart)}
+  .tab .badge{position:absolute; top:4px; margin-left:18px; width:7px; height:7px; border-radius:50%; background:var(--heart); border:1.5px solid var(--paper)}
+
+  /* desktop demo controls */
+  .demo-console{
+    position:fixed; right:32px; top:50%; transform:translateY(-50%);
+    width:390px; max-height:calc(100vh - 64px); overflow:auto;
+    background:var(--paper); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:18px; z-index:80;
+  }
+  .demo-console.hidden{display:none}
+  .demo-reveal{
+    position:fixed; right:24px; bottom:24px; width:auto; z-index:81;
+    border-radius:999px; padding:11px 14px; font-size:12px; box-shadow:0 10px 22px -12px rgba(63,115,85,.7);
+  }
+  .demo-console h2{font-size:20px}
+  .demo-console .demo-presets{display:flex; flex-direction:column; gap:8px; margin:12px 0}
+  .demo-console .demo-presets button{
+    border:1px solid var(--line); background:var(--paper-2); border-radius:12px;
+    padding:9px 10px; text-align:left; font:inherit; font-size:12.5px; color:var(--ink-soft);
+    cursor:pointer; transition:.18s;
+  }
+  .demo-console .demo-presets button:hover{border-color:var(--sage); color:var(--ink)}
+  .founder-results{margin-top:12px; border-top:1px solid var(--line-soft)}
+  .founder-results:empty{display:none}
+  .founder-results .person{padding:11px 0}
+  @media (max-width:1180px){.demo-console,.demo-reveal{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="tagline" id="tagline">KiezKapital · sign up</div>
+  <div class="phone">
+    <div class="notch"></div>
+
+    <div class="topbar">
+      <!-- signup variant -->
+      <div id="bar-signup">
+        <div class="brand"><span class="mark"></span><b>KiezKapital</b><span id="stepname">Welcome</span></div>
+        <div class="steps"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i><i data-s="4"></i><i data-s="5"></i></div>
+      </div>
+      <!-- app variant -->
+      <div id="bar-app">
+        <span class="mark"></span><b class="brand" style="font-family:'Fraunces';font-weight:600;font-size:18px">KiezKapital</b>
+        <div class="ctx"><b>Lena · backing <span id="app-ctx-name">Kühl</span></b>your circle, this week</div>
+      </div>
+    </div>
+
+    <div class="scroll" id="scroll">
+
+      <!-- ===================== SIGN-UP JOURNEY ===================== -->
+
+      <!-- 0 WELCOME -->
+      <section class="screen active" id="screen-0">
+        <div class="stagger">
+          <div class="hero-illus">
+            <div class="sun"></div><div class="h2"></div><div class="h"></div>
+            <svg class="cityline" viewBox="0 0 210 70" aria-hidden="true">
+              <rect x="0" y="44" width="210" height="26" fill="currentColor"/>
+              <rect x="10" y="22" width="24" height="48" fill="currentColor"/>
+              <rect x="45" y="34" width="30" height="36" fill="currentColor"/>
+              <rect x="88" y="16" width="26" height="54" fill="currentColor"/>
+              <rect x="126" y="28" width="34" height="42" fill="currentColor"/>
+              <rect x="173" y="38" width="24" height="32" fill="currentColor"/>
+              <path d="M0 44h210" stroke="#EFB59A" stroke-width="3" opacity=".4"/>
+            </svg>
+            <svg class="berlin-landmark" viewBox="0 0 120 160" aria-hidden="true">
+              <path d="M58 8h4l2 47h-8L58 8Z" fill="currentColor"/>
+              <circle cx="60" cy="67" r="30" fill="currentColor"/>
+              <rect x="43" y="63" width="34" height="8" rx="4" fill="#EFB59A" opacity=".45"/>
+              <path d="M54 95h12l5 62H49l5-62Z" fill="currentColor"/>
+              <rect x="46" y="151" width="28" height="7" rx="3" fill="currentColor"/>
+            </svg>
+            <svg class="heart" viewBox="0 0 96 96" aria-hidden="true">
+              <path d="M48 82C28 66 16 55 16 38c0-11 8-19 18-19 6 0 11 3 14 8 3-5 8-8 14-8 10 0 18 8 18 19 0 17-12 28-32 44Z" fill="currentColor"/>
+              <circle cx="48" cy="45" r="17" fill="#F8EDDC"/>
+              <text x="48" y="52" text-anchor="middle" font-size="23" fill="#3F7355">€</text>
+            </svg>
+          </div>
+          <h1>Your money and your skills backing local companies building what matters to you.</h1>
+          <div class="credit">
+            <div class="av"><span></span><span></span><span></span></div>
+            <small>1,240 citizens, 38 angels and 6 family businesses — €14M backing 21 Berlin startups.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1 INTENT -->
+      <section class="screen" id="screen-1">
+        <div class="eyebrow">Your capital intent</div>
+        <h2>What kind of Berlin do you want to back?</h2>
+        <p class="muted" style="margin-top:8px">Two minutes. No money moves yet — this just teaches us who you are.</p>
+        <div class="q-label">Causes you care about <span class="hint">pick a few</span></div>
+        <div class="chips" id="causes"></div>
+        <div class="q-label">Your one-off ticket this round <span class="hint">one payment, not monthly</span></div>
+        <div class="amounts" id="amounts"></div>
+        <div class="q-label">Your appetite for risk</div>
+        <div class="seg" id="risk">
+          <button data-v="low"><div class="t">Steady</div><div class="s">lower risk</div></button>
+          <button data-v="med"><div class="t">Balanced</div><div class="s">low–medium</div></button>
+          <button data-v="high"><div class="t">Bold</div><div class="s">higher risk</div></button>
+        </div>
+        <div class="q-label">Beyond money, how can you help? <span class="hint">your expertise counts</span></div>
+        <div class="chips" id="help"></div>
+        <div class="q-label">Founders close to home?</div>
+        <div class="seg" id="loc">
+          <button data-v="berlin"><div class="t">Berlin</div><div class="s">my city</div></button>
+          <button data-v="germany"><div class="t">Germany</div><div class="s">nationwide</div></button>
+          <button data-v="europe"><div class="t">Europe</div><div class="s">anywhere</div></button>
+        </div>
+        <div style="height:6px"></div>
+      </section>
+
+      <!-- 2 MATCHES -->
+      <section class="screen" id="screen-2">
+        <div class="eyebrow">Matched to you</div>
+        <h2 id="match-head">Three founders who need exactly what you bring.</h2>
+        <p class="muted" style="margin-top:8px">Tap a founder to see their funding card.</p>
+        <div id="matchlist" style="margin-top:16px"></div>
+      </section>
+
+      <!-- 3 FOUNDER -->
+      <section class="screen" id="screen-3">
+        <div class="back" onclick="go(2)">‹ back to matches</div>
+        <div id="founder"></div>
+      </section>
+
+      <!-- 4 CIRCLE -->
+      <section class="screen" id="screen-4">
+        <div class="back" onclick="openFounder(currentFounder)">‹ back</div>
+        <div class="eyebrow">Join the funding circle</div>
+        <h2 id="circle-head">You + 500 citizens, 14 angels and 2 family businesses.</h2>
+        <p class="muted" style="margin-top:8px">Confirming interest, not investing today. You can change your mind any time before the circle closes.</p>
+        <div class="pledge-box">
+          <div class="toggle">
+            <div class="tx" style="flex:1"><b>Your one-off ticket</b><div>One payment into this round — not monthly</div></div>
+            <div style="font-family:'Fraunces',serif; font-size:22px; color:var(--heart-deep)" id="pledge-amt">€300</div>
+          </div>
+          <div class="toggle">
+            <div class="sw on" id="sw-help" onclick="this.classList.toggle('on');updateSignal()"></div>
+            <div class="tx"><b>Also offer my marketing help</b><div>This founder asked for exactly this</div></div>
+          </div>
+          <div class="toggle">
+            <div class="sw on" id="sw-rsvp" onclick="this.classList.toggle('on')"></div>
+            <div class="tx"><b>Come to the live circle</b><div>Thu 12 June · 19:00 · Kreuzberg + online</div></div>
+          </div>
+        </div>
+
+        <div class="block" style="margin-top:18px">
+          <h3>How this round comes together</h3>
+          <div class="fund" id="round-bar" style="height:16px"></div>
+          <div class="legend" id="round-legend" style="margin-top:12px"></div>
+          <div id="round-you" style="margin-top:12px;background:var(--heart-wash);border-radius:13px;padding:11px 12px;font-size:12.5px;color:var(--heart-deep);line-height:1.45"></div>
+          <p class="tiny" style="margin-top:10px">Citizens anchor the round; angels and a lead investor bring the rest.</p>
+        </div>
+
+        <div class="signal">
+          <div class="row"><span><small>Committed so far</small><br><span class="big" id="sig-amt">€1.1M</span></span>
+            <span style="text-align:right"><small>round target</small><br><b style="font-family:Fraunces;font-size:18px" id="sig-goal">€1.5M</b></span></div>
+          <div class="sbar"><i id="sig-bar"></i></div>
+          <div class="yours" id="sig-yours">Your €300 ticket joins 500 citizens in the civic layer.</div>
+        </div>
+        <div style="height:6px"></div>
+      </section>
+
+      <!-- 5 DONE (signup) -->
+      <section class="screen" id="screen-5">
+        <div class="done-hero">
+          <div class="seal" style="background:var(--heart-wash);color:var(--heart)">♥</div>
+          <h2>You're in, Lena.</h2>
+          <p class="muted" style="margin-top:8px">You just became part of a funding circle — without a single warm intro.</p>
+        </div>
+        <div class="receipt">
+          <div class="rrow"><span>Backing</span><b id="r-name">Kühl</b></div>
+          <div class="rrow"><span>Your ticket this round</span><b id="r-amt">€300 · one-off</b></div>
+          <div class="rrow"><span>Skills you offered</span><b id="r-help">Marketing</b></div>
+          <div class="rrow"><span>Tax relief (city-funded)</span><b style="color:var(--sage)">up to 30% back</b></div>
+          <div class="rrow"><span>You're 1 of</span><b id="r-count">500 citizens this round</b></div>
+        </div>
+        <div class="ladder">
+          <div class="ic">↗</div>
+          <div class="tx"><b>Backing earns Kiez Credit — and a path to angel.</b><div>Help your circle between rounds to climb. Next: meet them inside.</div></div>
+        </div>
+        <p class="muted" style="text-align:center;margin-top:18px">Founder updates and "why I backed this" videos will land in your feed.</p>
+      </section>
+
+      <!-- ===================== IN-APP : THE KIEZ ===================== -->
+
+      <!-- TAB: CIRCLE -->
+      <section class="screen" id="v-circle">
+        <div class="stagger">
+          <div class="eyebrow sage">Your funding circle</div>
+          <h1>The Kühl circle</h1>
+          <p class="lede">500 citizens, 14 angels, 2 family businesses and a lead investor — a €1.5M round behind one Berlin startup. This is where help happens between rounds.</p>
+          <div class="netstrip">
+            <div class="nk"><b>527</b><small>backers</small></div>
+            <div class="nk"><b>12</b><small>asks solved</small></div>
+            <div class="nk"><b>1,412</b><small>things the Kiez knows</small></div>
+          </div>
+
+          <div class="sec" style="margin-top:20px">Live circle chat · Tue</div>
+          <div class="feed">
+            <div class="msg"><span class="av" style="background:var(--ink)">A</span>
+              <div class="bub"><div class="who">Amira · founder, Kühl</div>We just got cleared for 6 more pilot roofs 🎉 next blocker is finding building managers in Kreuzberg who'll say yes.</div></div>
+            <div class="msg"><span class="av" style="background:var(--heart)">L</span>
+              <div class="bub"><div class="who">You</div>oh my cousin Tobias actually manages a few buildings around Görlitzer Park — happy to ask him</div></div>
+            <div class="insight">
+              <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>KiezKapital learned something</div>
+              <div class="node"><b>Lena</b> → knows a <b>building manager in Kreuzberg</b> (her cousin Tobias, around Görlitzer Park)</div>
+              <div class="meta">Added to the Kiez knowledge graph · only used to match real asks, never shown publicly</div>
+            </div>
+            <div class="msg"><span class="av" style="background:var(--gold)">M</span>
+              <div class="bub"><div class="who">Markus · angel</div>I can intro you to two facilities firms too if useful</div></div>
+          </div>
+
+          <textarea id="chat-text" rows="2">I know a building manager named Tobias near Görlitzer Park who can talk rooftops.</textarea>
+          <button class="btn sage" style="margin-top:10px" onclick="postLiveChat()">Post</button>
+          <div class="tiny" id="chat-status" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- TAB: KIEZ BOARD -->
+      <section class="screen" id="v-board">
+        <div class="stagger">
+          <div class="eyebrow">The Kiez Board</div>
+          <h1>Berlin asks from founders you back.</h1>
+          <p class="lede">Founders post what they're stuck on. KiezKapital quietly checks what the circle knows — and taps the right people. Helping earns Kiez Credit.</p>
+          <div class="sec" style="margin-top:18px">Open near you</div>
+
+          <div class="card ask lit tap" onclick="openAsk(0)">
+            <div class="top"><span class="logo" style="background:var(--sage)">K</span>
+              <div style="flex:1"><div class="name">Kühl</div><div class="one">Climate · rooftops</div></div><span class="kind">Intro</span></div>
+            <div class="body">Warm intro to a building-management firm in Kreuzberg for 6 pilot rooftops.</div>
+            <div class="foot"><span class="matchflag">✦ You can help</span><span class="dot"></span><span>3 of 43 matched</span><span class="dot"></span><span>2h ago</span></div>
+          </div>
+          <div class="card ask tap" onclick="openAsk(1)">
+            <div class="top"><span class="logo" style="background:var(--heart)">N</span>
+              <div style="flex:1"><div class="name">Nessa</div><div class="one">Mental health · newcomers</div></div><span class="kind">Know-how</span></div>
+            <div class="body">A Steuerberater who actually understands SaaS GmbHs and cross-border therapist payouts.</div>
+            <div class="foot"><span>2 members matched</span><span class="dot"></span><span>1d ago</span></div>
+          </div>
+          <div class="card ask tap" onclick="openAsk(2)">
+            <div class="top"><span class="logo" style="background:var(--gold)">V</span>
+              <div style="flex:1"><div class="name">Veo</div><div class="one">European AI · energy</div></div><span class="kind">15-min call</span></div>
+            <div class="body">Anyone who's actually won an IBB or Berlin Partner grant — what got you through?</div>
+            <div class="foot"><span>4 members matched</span><span class="dot"></span><span>2d ago</span></div>
+          </div>
+          <div class="card ask tap" onclick="openAsk(3)">
+            <div class="top"><span class="logo" style="background:var(--sage)">K</span>
+              <div style="flex:1"><div class="name">Kühl</div><div class="one">Climate · rooftops</div></div><span class="kind">Pilot user</span></div>
+            <div class="body">2 flat rooftops in Neukölln willing to be summer pilots (we cover the install).</div>
+            <div class="foot"><span>1 member matched</span><span class="dot"></span><span>3d ago</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: YOU -->
+      <section class="screen" id="v-you">
+        <div class="stagger">
+          <div class="card" style="display:flex;gap:13px;align-items:center">
+            <span class="av" style="width:52px;height:52px;font-size:21px;background:var(--heart)">L</span>
+            <div style="flex:1"><div class="name" style="font-size:19px">Lena Brandt</div><div class="one">Kreuzberg · marketing · backing Kühl</div>
+              <div style="margin-top:6px"><span class="role citizen">Citizen backer</span></div></div>
+          </div>
+
+          <div class="netstrip">
+            <div class="nk"><b>€300</b><small>invested</small></div>
+            <div class="nk"><b>€350</b><small>Kiez Credit</small></div>
+            <div class="nk"><b>€90</b><small>tax relief</small></div>
+          </div>
+
+          <div class="sec">What the Kiez knows about you</div>
+          <p class="tiny" style="margin:-6px 0 6px">Built from your profile and what you've shared in circles. You control all of it.</p>
+          <div class="card" style="padding:4px 15px">
+            <div class="know"><span class="ic">📣</span><div class="k"><b>B2B SaaS marketing</b><small>From your intent profile</small></div><span class="src profile">profile</span></div>
+            <div class="know"><span class="ic">🏢</span><div class="k"><b>Knows a building manager in Kreuzberg</b><small>Cousin Tobias, near Görlitzer Park</small></div><span class="src chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>circle chat</span></div>
+            <div class="know"><span class="ic">🇩🇪</span><div class="k"><b>German + English, lives in Berlin</b><small>From your intent profile</small></div><span class="src profile">profile</span></div>
+          </div>
+
+          <div class="sec">1 · Financial investments</div>
+          <div class="ledger">
+            <div class="lrow"><span class="em" style="background:var(--heart-wash)">💶</span><div class="lx"><b>Kühl — seed round</b><div class="tiny">one-off ticket · committed</div></div><span class="v" style="color:var(--heart-deep)">€300</span></div>
+            <div class="lrow"><span class="em" style="background:var(--paper)"> </span><div class="lx"><b>Total invested</b><div class="tiny">tax-advantaged — see incentives below</div></div><span class="v">€300</span></div>
+          </div>
+
+          <div class="sec">2 · Contributions</div>
+          <p class="tiny" style="margin:-6px 0 6px">Berlin funds Kiez Credit to reward expertise that reaches startups — valued at fair market rates.</p>
+          <div class="ledger">
+            <div class="lrow"><span class="em" style="background:var(--sage-wash)">🤝</span><div class="lx"><b>Intro for Kühl</b><div class="tiny">1 warm intro · unlocked a pilot conversation</div></div><span class="v" style="color:var(--sage)">€150</span></div>
+            <div class="lrow"><span class="em" style="background:var(--sage-wash)">💡</span><div class="lx"><b>Marketing review for Nessa</b><div class="tiny">2 hours · go-to-market feedback</div></div><span class="v" style="color:var(--sage)">€200</span></div>
+            <div class="lrow"><span class="em" style="background:var(--paper)"> </span><div class="lx"><b>Total Kiez Credit earned</b><div class="tiny">city-funded · spendable on backing startups</div></div><span class="v" style="color:var(--sage)">€350</span></div>
+          </div>
+
+          <div class="sec">3 · How the city backs you</div>
+          <p class="tiny" style="margin:-6px 0 6px">City-funded incentives that channel private capital and skills into Berlin startups.</p>
+          <div class="ledger">
+            <div class="lrow"><span class="em" style="background:var(--gold-wash)">🎟️</span><div class="lx"><b>Kiez Credit balance</b><div class="tiny">spend on backing any founder</div></div><span class="v" style="color:var(--gold-deep)">€350</span></div>
+            <div class="lrow"><span class="em" style="background:var(--gold-wash)">🧾</span><div class="lx"><b>Tax relief on your investment</b><div class="tiny">30% of €300 invested</div></div><span class="v" style="color:var(--gold-deep)">€90</span></div>
+          </div>
+
+          <div class="ladder">
+            <div class="ic">↗</div>
+            <div style="flex:1">
+              <div class="tx"><b>€350 in Kiez Credit · 2 assists to angel</b><div>Pool your credit into a real co-investment with the family business.</div></div>
+              <div class="lbar"><i id="ladder-bar"></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAIL: ASK + MATCHES -->
+      <section class="screen" id="v-ask">
+        <div class="back" onclick="show(lastTab)">‹ back</div>
+        <div class="stagger">
+          <div class="card">
+            <div class="head"><span class="logo" id="ask-logo">K</span>
+              <div style="flex:1"><div class="name" id="ask-name">Kühl</div><div class="one" id="ask-by">Amira · founder · posted 2h ago</div></div>
+              <span class="kind" id="ask-kind">Intro</span></div>
+            <p class="lede" id="ask-body" style="font-size:14.5px;color:var(--ink)"></p>
+            <div class="tags" id="ask-tags"></div>
+          </div>
+          <div class="eyebrow sage" style="margin-top:18px">KiezKapital found these people</div>
+          <h2 id="ask-found">3 members of this circle can help — and here's exactly why.</h2>
+          <p class="tiny" id="ask-evidence-copy" style="margin-top:8px">Matched from intent profiles and knowledge shared in circle chats. Sources shown for trust.</p>
+          <div class="card" style="margin-top:14px;padding:4px 15px" id="ask-people"></div>
+          <div id="why-not-me"></div>
+        </div>
+      </section>
+
+      <!-- DETAIL: RESPOND -->
+      <section class="screen" id="v-respond">
+        <div class="back" onclick="openAsk(currentAsk)">‹ back</div>
+        <div class="stagger">
+          <div class="eyebrow sage">You're the closest match</div>
+          <h2>Kühl needs exactly what you know.</h2>
+          <div class="insight" style="margin-top:14px">
+            <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Why you</div>
+            <div class="node">You mentioned a <b>building manager in Kreuzberg</b> in the circle chat on Tue — and Kühl needs an intro to exactly that, in your neighbourhood.</div>
+          </div>
+          <div class="sec">How do you want to help?</div>
+          <div class="opt sel" onclick="pick(this)"><span class="ic">🤝</span><div class="t"><b>I'll make the intro</b><div>Connect Amira with Tobias by email · city reward €150</div></div><span class="chk"></span></div>
+          <div class="opt" onclick="pick(this)"><span class="ic">💬</span><div class="t"><b>I'll share what I know</b><div>Add a tip without an intro · city reward €60</div></div><span class="chk"></span></div>
+          <div class="opt" onclick="pick(this)"><span class="ic">🕑</span><div class="t"><b>Not right now</b><div>Pass this one to the next match</div></div><span class="chk"></span></div>
+          <div class="sec">Add a note for Amira</div>
+          <textarea rows="3">Hi Amira — my cousin Tobias manages a few buildings near Görli. I'll loop you both in this week 🌿</textarea>
+        </div>
+      </section>
+
+      <!-- DETAIL: CONFIRMED -->
+      <section class="screen" id="v-done">
+        <div class="stagger">
+          <div class="done-hero">
+            <div class="seal" style="background:var(--sage-wash);color:var(--sage)">✦</div>
+            <h2>Nice one, Lena.</h2>
+            <p class="muted" style="margin-top:8px">Your intro is on its way to Amira — and the Kiez just got a little smarter.</p>
+          </div>
+          <div class="thanks">
+            <span class="av" style="background:var(--ink)">A</span>
+            <div><div class="tiny" style="font-weight:600;color:var(--ink-soft)">Amira · Kühl</div><div style="font-size:13.5px;margin-top:2px">"Third intro from the circle this month. Honestly faster than any accelerator we tried 🙏"</div></div>
+          </div>
+          <div class="insight" style="margin-top:16px">
+            <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>KiezKapital learned something new</div>
+            <div class="node"><b>Kreuzberg building managers</b> are reachable through this circle. Next founder who needs one gets matched in seconds.</div>
+            <div class="meta">1,412 → 1,413 things the Kiez knows about Berlin</div>
+          </div>
+          <div class="ledger" style="margin-top:16px">
+            <div class="lrow"><span class="em" style="background:var(--sage-wash)">🤝</span><div class="lx"><b>Intro for Kühl logged</b><div class="tiny">city-funded reward for your effort</div></div><span class="v" style="color:var(--sage)">+€150</span></div>
+            <div class="lrow"><span class="em" style="background:var(--gold-wash)">🎟️</span><div class="lx"><b>Kiez Credit balance</b><div class="tiny">spend on any founder you choose</div></div><span class="v" style="color:var(--gold-deep)">€350</span></div>
+          </div>
+          <div class="ladder">
+            <div class="ic">↗</div>
+            <div class="tx"><b>You're becoming the kind of person Berlin runs on.</b><div>Citizens who help most graduate into co-investing angels.</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="actionbar" id="actionbar">
+      <button class="btn" id="cta" onclick="primary()">Find what I'd back</button>
+      <button class="btn ghost" id="cta2" style="display:none" onclick="secondary()">Open Kühl Kiez view</button>
+      <div class="sub-note" id="note"></div>
+    </div>
+
+    <!-- BOTTOM TABS -->
+    <div class="tabbar" id="tabbar">
+      <button class="tab on" data-v="circle" onclick="show('circle')"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg><span>Circle</span></button>
+      <button class="tab" data-v="board" onclick="show('board')"><span class="badge"></span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7"/></svg><span>Kiez Board</span></button>
+      <button class="tab" data-v="you" onclick="show('you')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>You</span></button>
+    </div>
+  </div>
+
+  <aside class="demo-console hidden" id="demo-console">
+    <div class="eyebrow sage">Founder view</div>
+    <h2>Founder ask router</h2>
+    <p class="tiny" style="margin:7px 0 10px">Amira posts a real ask and watches KiezKapital route it through her investor circle.</p>
+    <textarea id="demo-ask-text" rows="4">Need a Kreuzberg building manager for 6 rooftop pilots this summer.</textarea>
+    <button class="btn sage" style="margin-top:10px" onclick="routeDemoAsk()">Route live ask</button>
+    <div class="demo-presets">
+      <button onclick="setDemoAsk(this)">Find a Steuerberater who understands SaaS GmbHs and therapist payouts.</button>
+      <button onclick="setDemoAsk(this)">Who has won an IBB or Berlin Partner grant and can do a 15-minute call?</button>
+      <button onclick="setDemoAsk(this)">Arabic-speaking newcomer community groups for a therapy access pilot in Wedding.</button>
+      <button onclick="setDemoAsk(this)">Need two Neukölln flat rooftops willing to host a monitored summer pilot.</button>
+    </div>
+    <div class="tiny" id="demo-ask-status">Waiting for founder ask.</div>
+    <div class="trace" id="routing-trace">
+      <div class="lbl">Live trace</div>
+      <div class="line">Waiting for an ask.</div>
+    </div>
+    <h2 id="founder-route-title" style="font-size:18px;margin-top:13px">No route yet.</h2>
+    <p class="tiny" id="founder-route-copy" style="margin-top:6px">Results will appear here from the founder perspective.</p>
+    <div class="founder-results" id="founder-match-results"></div>
+  </aside>
+  <button class="btn sage demo-reveal" id="demo-reveal" onclick="toggleDemoPanel(true)">Reveal routing demo</button>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
